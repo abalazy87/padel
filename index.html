@@ -490,6 +490,6 @@ try{const tab=localStorage.getItem(KEY+'-tab');if(tab){const b=document.querySel
 })();
 </script>
 
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{(function(){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)location.reload()});navigator.serviceWorker.register('sw.js').catch(function(){})})()})}</script>
 </body>
 </html>

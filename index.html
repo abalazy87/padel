@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Padel Rotacja 8</title>
+<title>Padel Rotacja</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="version" content="1.8.1">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -225,6 +225,7 @@ input[type=text],input[type=time],input[type=number],select{border:1px solid var
     <section id="t-ustawienia" hidden>
       <h2>Gracze i ustawienia</h2>
       <p class="lead">Numer gracza decyduje o jego miejscu w rozpisce. Wpisz imiona po losowaniu numerów; zmiana imienia od razu pojawia się we wszystkich zakładkach.</p>
+      <div class="form"><h3>Liczba graczy</h3><div class="grid4"><label for="sPlayers">Grających<select id="sPlayers"><option value="4">4 – jeden kort, grają wszyscy</option><option value="5">5 – jeden kort, jeden pauzuje</option><option value="8">8 – dwa korty</option></select></label></div><p class="note">Każda liczba graczy ma własne imiona, wyniki i ustawienia. Zmiana nie kasuje wyników.</p></div>
       <div class="form"><h3>Gracze</h3><div class="names" id="names"></div></div>
       <div class="form">
         <h3>Czas i punktacja</h3>
@@ -280,6 +281,7 @@ input[type=text],input[type=time],input[type=number],select{border:1px solid var
       <div class="form">
         <h3>Historia wersji</h3>
         <ul class="changelog">
+          <li><b>1.9 · 13.12.2026</b> Wybór liczby graczy w ustawieniach: 4 (jeden kort, 9 meczów), 5 (jeden kort, 10 meczów, jeden pauzuje; każdy gra 8, z każdym 2 razy w parze i 4 razy przeciwko, maks. 4 mecze z rzędu) albo 8 (dotychczasowa rozpiska na dwa korty). Każda liczba graczy ma własne imiona, wyniki i ustawienia; dla 4 i 5 domyślnie start 19:30, mecz 11 min, przerwa 1 min.</li>
           <li><b>1.8.1 · 14.11.2026</b> Instalacja jako aplikacja na ekranie początkowym (iPad, iPhone, Android): pełny ekran i działanie bez internetu po pierwszym otwarciu.</li>
           <li><b>1.8 · 14.11.2026</b> Nowa kolejność: w dwóch ostatnich meczach (19:54 i 20:08) grają wszyscy; nikt nie gra więcej niż 6 meczów z rzędu (wcześniej 7). Angel i Isabel nadal otwierają razem o 18:00.</li>
           <li><b>1.7 · 14.11.2026</b> Przycisk Restart (bieżący mecz od początku z odliczaniem), ustawiane odliczanie do startu (domyślnie 8 s: piknięcie, potem 3-2-1) i ostrzeżenie przed końcem (domyślnie 3 s), reset timera w ustawieniach.</li>
@@ -299,12 +301,16 @@ input[type=text],input[type=time],input[type=number],select{border:1px solid var
 
 <script>
 (function(){
-const VERSION='1.8.1', VDATE='14.11.2026';
-const SCHED=[[[1,8],[2,4]],[[3,7],[5,6]],[[4,8],[5,7]],[[3,6],[1,2]],[[5,8],[1,6]],[[4,7],[2,3]],[[6,8],[2,7]],[[1,5],[3,4]],[[7,8],[1,3]],[[2,6],[4,5]],[[2,8],[3,5]],[[1,4],[6,7]],[[3,8],[4,6]],[[2,5],[1,7]]];
-const SLOT=[0,1,2,2,3,3,4,4,5,5,6,7,8,9], COURT=[1,1,1,2,1,2,1,2,1,2,1,1,1,1], NS=10;
-const N=SCHED.length, KEY='padel-rotacja8-v7', ALL=[1,2,3,4,5,6,7,8];
+const VERSION='1.9', VDATE='13.12.2026';
+const MODES={
+ 8:{sched:[[[1,8],[2,4]],[[3,7],[5,6]],[[4,8],[5,7]],[[3,6],[1,2]],[[5,8],[1,6]],[[4,7],[2,3]],[[6,8],[2,7]],[[1,5],[3,4]],[[7,8],[1,3]],[[2,6],[4,5]],[[2,8],[3,5]],[[1,4],[6,7]],[[3,8],[4,6]],[[2,5],[1,7]]],slot:[0,1,2,2,3,3,4,4,5,5,6,7,8,9],court:[1,1,1,2,1,2,1,2,1,2,1,1,1,1],key:'padel-rotacja8-v7',def:{names:['Angel','Piotr','Błażej','Staś','Jan','Radek','Amadeusz','Isabel'],start:'18:00',c2:'18:30',game:12,brk:2}},
+ 5:{sched:[[[1,4],[2,3]],[[2,5],[3,4]],[[3,1],[4,5]],[[4,2],[5,1]],[[5,3],[1,2]],[[1,4],[2,3]],[[2,5],[3,4]],[[3,1],[4,5]],[[4,2],[5,1]],[[5,3],[1,2]]],slot:[0,1,2,3,4,5,6,7,8,9],court:[1,1,1,1,1,1,1,1,1,1],key:'padel-rotacja5-v1',def:{names:['','','','',''],start:'19:30',c2:'',game:11,brk:1}},
+ 4:{sched:[[[1,2],[3,4]],[[1,3],[2,4]],[[1,4],[2,3]],[[1,2],[3,4]],[[1,3],[2,4]],[[1,4],[2,3]],[[1,2],[3,4]],[[1,3],[2,4]],[[1,4],[2,3]]],slot:[0,1,2,3,4,5,6,7,8],court:[1,1,1,1,1,1,1,1,1],key:'padel-rotacja4-v1',def:{names:['','','',''],start:'19:30',c2:'',game:11,brk:1}}};
+let PC=8;try{PC=Number(localStorage.getItem('padel-players'))||8}catch(e){}if(!MODES[PC])PC=8;
+const M=MODES[PC], SCHED=M.sched, SLOT=M.slot, COURT=M.court, NS=Math.max(...M.slot)+1, TWO=COURT.includes(2), BL=TWO?'blok':'mecz';
+const N=SCHED.length, KEY=M.key, ALL=[...Array(PC)].map((_,i)=>i+1);
 const freshTimer=()=>({phase:'idle',round:0,endsAt:0,left:0,running:false});
-const def={names:['Angel','Piotr','Błażej','Staś','Jan','Radek','Amadeusz','Isabel'],start:'18:00',c2:'18:30',game:12,brk:2,cap:8,scores:{},ok:{},sound:'whistle',vol:1,prep:8,warnEnd:3,t:freshTimer()};
+const def=Object.assign({cap:8,scores:{},ok:{},sound:'whistle',vol:1,prep:8,warnEnd:3,t:freshTimer()},JSON.parse(JSON.stringify(M.def)));
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign(JSON.parse(JSON.stringify(def)),S||{});
@@ -338,7 +344,7 @@ function stats(){const out=ALL.map(p=>{const o={p,sum:0,m:0,w:0,d:0,l:0,plus:0,m
   out.sort((x,y)=>y.sum-x.sum||y.w-x.w||y.plus-x.plus||x.p-y.p);
   out.forEach((o,i)=>{const q=out[i-1];o.rank=(q&&q.sum===o.sum&&q.w===o.w&&q.plus===o.plus)?q.rank:i+1});return out}
 const doneCount=()=>SCHED.filter((_,i)=>done(i)).length;
-const leadTxt=()=>`Zatwierdzone ${doneCount()} z ${N}. Wynik wpisujesz w dowolnym momencie i naciskasz „Zatwierdź”; dopiero wtedy mecz liczy się do tabeli. Żółta plakietka oznacza kort 2.`;
+const leadTxt=()=>`Zatwierdzone ${doneCount()} z ${N}. Wynik wpisujesz w dowolnym momencie i naciskasz „Zatwierdź”; dopiero wtedy mecz liczy się do tabeli.${TWO?' Żółta plakietka oznacza kort 2.':''}`;
 
 /* ---------- render ---------- */
 const lbl=d=>d===null?'':`<small class="${cls(d)}">${sgn(d)} dla każdego</small>`;
@@ -354,7 +360,7 @@ function card(i,cur){const [A,B]=SCHED[i];const inSlot=slotMatches(SLOT[i]).flat
       <input class="score" id="sb${i}" data-i="${i}" data-k="1" type="number" inputmode="numeric" min="0" max="999" value="${esc(s[1]??'')}" ${ok?'readonly':''} aria-label="Mecz ${i+1}, wynik pary ${nm(B[0])} i ${nm(B[1])}">
       <div class="team b">${nm(B[0])}<br>${nm(B[1])}${lbl(diffFor(i,B[0]))}</div>
     </div>
-    <div class="mfoot"><span class="rest">${rest.length?'Pauzują: '+rest.map(nm).join(', '):'Na drugim korcie grają pozostali, nikt nie pauzuje'}</span>${btn}</div>
+    <div class="mfoot"><span class="rest">${rest.length?(rest.length===1?'Pauzuje: ':'Pauzują: ')+rest.map(nm).join(', '):(TWO?'Na drugim korcie grają pozostali, nikt nie pauzuje':'Grają wszyscy')}</span>${btn}</div>
   </article>`}
 function renderMatches(){const cur=currentIndex();$('meczeLead').textContent=leadTxt();$('matches').innerHTML=SCHED.map((_,i)=>card(i,cur)).join('')}
 function rerenderCard(i){const el=$('m'+i);if(el)el.outerHTML=card(i,currentIndex());$('meczeLead').textContent=leadTxt()}
@@ -370,11 +376,11 @@ function renderMatrix(){$('pktLead').textContent=`Każdy gracz dostaje różnic�
   h+='</tbody><tfoot><tr><td colspan="2">Bilans</td>'+ALL.map(p=>`<td class="${cls(tot[p])}">${sgn(tot[p])}</td>`).join('')+'</tr></tfoot>';
   $('matrix').innerHTML=h}
 function renderSettings(){$('names').innerHTML=S.names.map((n,i)=>`<div class="field"><span class="no">${i+1}</span><input type="text" id="n${i}" data-n="${i}" value="${esc(n)}" maxlength="20" aria-label="Imię gracza ${i+1}"></div>`).join('');
-  $('sStart').value=S.start;$('sC2').value=S.c2;$('sGame').value=S.game;$('sBreak').value=S.brk;$('sCap').value=S.cap;
+  $('sPlayers').value=String(PC);$('sC2').closest('label').hidden=!TWO;$('sStart').parentNode.firstChild.textContent=TWO?'Start kortu 1':'Start';$('sStart').value=S.start;$('sC2').value=S.c2;$('sGame').value=S.game;$('sBreak').value=S.brk;$('sCap').value=S.cap;
   $('sSound').value=S.sound;$('sVol').value=S.vol;$('sPrep').value=S.prep;$('sWarn').value=S.warnEnd;renderMeta()}
 function renderMeta(){const st=slotStarts(),end=st[NS-1]+Number(S.game),c2end=Math.max(...SCHED.map((_,i)=>COURT[i]===2?st[SLOT[i]]+Number(S.game):0));
-  $('endLbl').textContent=`Kort 2 kończy o ${hhmm(c2end)}, ostatni mecz na korcie 1 kończy się o ${hhmm(end)}.`;
-  $('rulesList').innerHTML=`<li>${N} meczów po ${S.game} min, przerwa ${S.brk} min. Bloki ${slotTime(0)}–${slotTime(1)}: tylko kort 1. Od ${slotTime(2)}: 4 bloki na obu kortach, grają wszyscy. Od ${slotTime(6)}: 4 mecze na korcie 1, a w dwóch ostatnich grają wszyscy.</li><li>Każdy gra 7 meczów: z każdym dokładnie raz w parze i dokładnie 2 razy przeciwko sobie.</li>
+  $('endLbl').textContent=TWO?`Kort 2 kończy o ${hhmm(c2end)}, ostatni mecz na korcie 1 kończy się o ${hhmm(end)}.`:`Ostatni mecz kończy się o ${hhmm(end)}.`;
+  $('rulesList').innerHTML=PC===5?`<li>${N} meczów po ${S.game} min, przerwa ${S.brk} min, jeden kort. W każdym meczu jeden gracz pauzuje, po kolei.</li><li>Dwie rundy po 5 meczów. Każdy gra 8 meczów, z każdym 2 razy w parze i 4 razy przeciwko; nikt nie gra więcej niż 4 meczów z rzędu. Po meczu 5 tabela też jest sprawiedliwa.</li><li>Wpisujesz rzeczywisty wynik, np. 15 : 20. Obaj gracze pary dostają różnicę ze znakiem, maks. ±${S.cap}.</li><li>Kolejność w tabeli: bilans, potem zwycięstwa, potem suma plusów.</li>`:PC===4?`<li>${N} meczów po ${S.game} min, przerwa ${S.brk} min, jeden kort, grają wszyscy.</li><li>Trzy rundy po 3 mecze: każdy gra z każdym 3 razy w parze i 6 razy przeciwko. Po meczu 3 i 6 tabela też jest sprawiedliwa.</li><li>Wpisujesz rzeczywisty wynik, np. 15 : 20. Obaj gracze pary dostają różnicę ze znakiem, maks. ±${S.cap}.</li><li>Kolejność w tabeli: bilans, potem zwycięstwa, potem suma plusów.</li>`:`<li>${N} meczów po ${S.game} min, przerwa ${S.brk} min. Bloki ${slotTime(0)}–${slotTime(1)}: tylko kort 1. Od ${slotTime(2)}: 4 bloki na obu kortach, grają wszyscy. Od ${slotTime(6)}: 4 mecze na korcie 1, a w dwóch ostatnich grają wszyscy.</li><li>Każdy gra 7 meczów: z każdym dokładnie raz w parze i dokładnie 2 razy przeciwko sobie.</li>
    <li>Wpisujesz rzeczywisty wynik, np. 15 : 20. Obaj gracze pary dostają różnicę ze znakiem, maks. ±${S.cap}.</li><li>Kolejność w tabeli: bilans, potem zwycięstwa, potem suma plusów.</li>`}
 function renderAll(){renderMatches();renderStandings();renderMatrix();renderMeta();updateBoard()}
 
@@ -388,7 +394,7 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.id==='sVol'){S.vol=Number(t.value);save()}
   else if(t.id==='sPrep'||t.id==='sWarn'){if(t.value!==''){const v=Math.max(0,Math.round(Number(t.value)));if(t.id==='sPrep')S.prep=v;else S.warnEnd=v;save()}}
   else if(t.id==='sConfirm'){$('bClear').disabled=t.value.trim().toUpperCase()!=='USUŃ'}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='sSound'){S.sound=t.value;save();audio();signal('end')}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='sPlayers'){save();try{localStorage.setItem('padel-players',t.value)}catch(x){}location.reload();return}if(t.id==='sSound'){S.sound=t.value;save();audio();signal('end')}});
 document.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('score')&&e.key==='Enter'){const i=+t.dataset.i;if(t.dataset.k==='0')$('sb'+i).focus();else if(filled(i))confirmMatch(i)}});
 document.addEventListener('click',e=>{const ok=e.target.closest('[data-ok]'),ed=e.target.closest('[data-edit]');
   if(ok)confirmMatch(+ok.dataset.ok);
@@ -469,16 +475,16 @@ function updateBoard(){const t=S.t,b=$('board');let rem=remaining();
   const i=currentIndex();
   const pair=j=>{const [A,B]=SCHED[j];return `<b>${nm(A[0])} + ${nm(A[1])}</b> vs <b>${nm(B[0])} + ${nm(B[1])}</b>`};
   const block=k=>slotMatches(k).map(j=>`K${COURT[j]}: ${pair(j)}`).join(' · ');
-  if(t.phase==='idle'){$('phaseLbl').textContent=i<0?'Wszystkie mecze zatwierdzone':`Gotowe · blok ${i+1}/${NS} · ${slotTime(i)}`;$('nowLbl').innerHTML=i<0?'':'Na start: '+block(i);$('bStart').textContent='Start'}
-  else if(t.phase==='prep'){$('phaseLbl').textContent=`Start za chwilę · blok ${t.round+1}/${NS}`;$('nowLbl').innerHTML='Na kort: '+block(t.round);$('bStart').textContent=t.running?'Pauza':'Wznów'}
-  else if(t.phase==='game'){$('phaseLbl').textContent=`Gra · blok ${t.round+1}/${NS} · ${slotTime(t.round)}`;$('nowLbl').innerHTML=block(t.round)+(t.round<NS-1?`<br>Następnie: ${block(t.round+1)}`:'');$('bStart').textContent=t.running?'Pauza':'Wznów'}
-  else if(t.phase==='break'){$('phaseLbl').textContent=`Przerwa · dalej blok ${t.round+2}/${NS} o ${slotTime(t.round+1)}`;$('nowLbl').innerHTML='Na kort: '+block(t.round+1)+'<br>Wpisz wyniki poprzedniego bloku';$('bStart').textContent=t.running?'Pauza':'Wznów'}
+  if(t.phase==='idle'){$('phaseLbl').textContent=i<0?'Wszystkie mecze zatwierdzone':`Gotowe · ${BL} ${i+1}/${NS} · ${slotTime(i)}`;$('nowLbl').innerHTML=i<0?'':'Na start: '+block(i);$('bStart').textContent='Start'}
+  else if(t.phase==='prep'){$('phaseLbl').textContent=`Start za chwilę · ${BL} ${t.round+1}/${NS}`;$('nowLbl').innerHTML='Na kort: '+block(t.round);$('bStart').textContent=t.running?'Pauza':'Wznów'}
+  else if(t.phase==='game'){$('phaseLbl').textContent=`Gra · ${BL} ${t.round+1}/${NS} · ${slotTime(t.round)}`;$('nowLbl').innerHTML=block(t.round)+(t.round<NS-1?`<br>Następnie: ${block(t.round+1)}`:'');$('bStart').textContent=t.running?'Pauza':'Wznów'}
+  else if(t.phase==='break'){$('phaseLbl').textContent=`Przerwa · dalej ${BL} ${t.round+2}/${NS} o ${slotTime(t.round+1)}`;$('nowLbl').innerHTML='Na kort: '+block(t.round+1)+(TWO?'<br>Wpisz wyniki poprzedniego bloku':'<br>Wpisz wynik poprzedniego meczu');$('bStart').textContent=t.running?'Pauza':'Wznów'}
   else{$('phaseLbl').textContent='Koniec turnieju';$('nowLbl').textContent='Wpisz ostatni wynik i sprawdź tabelę.';$('bStart').textContent='Od nowa'}
   $('bSkip').disabled=t.phase==='idle'||t.phase==='done';$('bBack').disabled=t.phase==='idle';$('bRestart').disabled=t.phase==='idle'||t.phase==='done'}
 setInterval(()=>{if(S.t.running)updateBoard()},250);
 
 /* boot */
-$('ver').textContent=`Padel Rotacja 8 · wersja ${VERSION} · ${VDATE}`;
+$('ver').textContent=`Padel Rotacja · ${PC} graczy · wersja ${VERSION} · ${VDATE}`;
 renderSettings();renderAll();
 try{const tab=localStorage.getItem(KEY+'-tab');if(tab){const b=document.querySelector(`.tab[data-tab="${tab}"]`);b&&b.click()}}catch(e){}
 })();

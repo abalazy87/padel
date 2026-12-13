@@ -1,6 +1,6 @@
 {
- "name": "Padel Rotacja 8",
- "short_name": "Padel 8",
+ "name": "Padel Rotacja",
+ "short_name": "Padel",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

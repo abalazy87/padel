@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Padel Rotacja</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="version" content="1.9">
+<meta name="version" content="2.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -175,6 +175,23 @@ input[type=text],input[type=time],input[type=number],select{border:1px solid var
 .changelog{font-size:13px;margin:0;padding-left:18px;display:grid;gap:4px;color:var(--muted)}
 .changelog b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.progress i{transition:none}}
+.tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--bh,0px));z-index:4;background:var(--bg);box-shadow:0 8px 8px -10px rgba(0,0,0,.35)}
+.clock{cursor:pointer;-webkit-user-select:none;user-select:none}
+.bighint{display:block;font-size:11px;opacity:.65;margin-top:3px;letter-spacing:.02em}
+.bClose{display:none}
+.board.big{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:center;box-shadow:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.board.big .wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2vh;max-width:none;width:100%}
+.board.big .phase{font-size:clamp(18px,3.4vw,34px);justify-content:center}
+.board.big .clock{font-size:min(36vw,52vh);line-height:.9}
+.board.big .now{font-size:clamp(17px,3.4vw,34px);line-height:1.35;max-width:1100px}
+.board.big .ctl{align-self:center;justify-content:center;flex-wrap:wrap;gap:10px}
+.board.big .btn{font-size:18px;padding:14px 20px}
+.board.big .icon{padding:14px 16px}
+.board.big .icon svg{width:22px;height:22px}
+.board.big .progress{position:absolute;left:0;right:0;bottom:0;height:10px}
+.board.big .bClose{display:inline-flex}
+.board.big .bighint{display:none}
+body.bigon{overflow:hidden}
 </style>
 
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
@@ -184,12 +201,13 @@ input[type=text],input[type=time],input[type=number],select{border:1px solid var
   <div class="wrap">
     <div>
       <div class="phase"><span class="dot"></span><span id="phaseLbl">Gotowe do startu</span></div>
-      <div class="clock" id="clock">08:00</div>
+      <div class="clock" id="clock" role="button" aria-label="Powiększ lub zmniejsz zegar">08:00</div><span class="bighint">Dotknij zegara: pełny ekran</span>
     </div>
     <div class="ctl">
       <button class="btn btn-ghost icon" id="bBack" aria-label="Wstecz" title="Wstecz: od początku tej fazy; drugie naciśnięcie cofa do poprzedniej"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
       <button class="btn btn-ghost icon" id="bRestart" aria-label="Restart meczu" title="Restart: bieżący mecz od początku, z odliczaniem do startu"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
       <button class="btn btn-ball" id="bStart">Start</button>
+      <button class="btn btn-ghost bClose" id="bBig">Zmniejsz</button>
       <button class="btn btn-ghost icon" id="bSkip" aria-label="Dalej" title="Dalej: następna faza od początku"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
     </div>
     <div class="now" id="nowLbl"></div>
@@ -281,6 +299,7 @@ input[type=text],input[type=time],input[type=number],select{border:1px solid var
       <div class="form">
         <h3>Historia wersji</h3>
         <ul class="changelog">
+          <li><b>2.0 · 13.12.2026</b> Zegar na pełnym ekranie: włącza się sam na czas meczu, a w przerwie wraca do zwykłego widoku (wpisanie wyniku). Dotknięcie zegara powiększa go albo zmniejsza; jest też przycisk Zmniejsz. Zakładki Mecze, Tabela, Punktacja i Ustawienia zostają widoczne przy przewijaniu. Nowa wersja ładuje się sama, gdy jest internet.</li>
           <li><b>1.9 · 13.12.2026</b> Wybór liczby graczy w ustawieniach: 4 (jeden kort, 9 meczów), 5 (jeden kort, 10 meczów, jeden pauzuje; każdy gra 8, z każdym 2 razy w parze i 4 razy przeciwko, maks. 4 mecze z rzędu) albo 8 (dotychczasowa rozpiska na dwa korty). Każda liczba graczy ma własne imiona, wyniki i ustawienia; dla 4 i 5 domyślnie start 19:30, mecz 11 min, przerwa 1 min.</li>
           <li><b>1.8.1 · 14.11.2026</b> Instalacja jako aplikacja na ekranie początkowym (iPad, iPhone, Android): pełny ekran i działanie bez internetu po pierwszym otwarciu.</li>
           <li><b>1.8 · 14.11.2026</b> Nowa kolejność: w dwóch ostatnich meczach (19:54 i 20:08) grają wszyscy; nikt nie gra więcej niż 6 meczów z rzędu (wcześniej 7). Angel i Isabel nadal otwierają razem o 18:00.</li>
@@ -301,7 +320,7 @@ input[type=text],input[type=time],input[type=number],select{border:1px solid var
 
 <script>
 (function(){
-const VERSION='1.9', VDATE='13.12.2026';
+const VERSION='2.0', VDATE='13.12.2026';
 const MODES={
  8:{sched:[[[1,8],[2,4]],[[3,7],[5,6]],[[4,8],[5,7]],[[3,6],[1,2]],[[5,8],[1,6]],[[4,7],[2,3]],[[6,8],[2,7]],[[1,5],[3,4]],[[7,8],[1,3]],[[2,6],[4,5]],[[2,8],[3,5]],[[1,4],[6,7]],[[3,8],[4,6]],[[2,5],[1,7]]],slot:[0,1,2,2,3,3,4,4,5,5,6,7,8,9],court:[1,1,1,2,1,2,1,2,1,2,1,1,1,1],key:'padel-rotacja8-v7',def:{names:['Angel','Piotr','Błażej','Staś','Jan','Radek','Amadeusz','Isabel'],start:'18:00',c2:'18:30',game:12,brk:2}},
  5:{sched:[[[1,4],[2,3]],[[2,5],[3,4]],[[3,1],[4,5]],[[4,2],[5,1]],[[5,3],[1,2]],[[1,4],[2,3]],[[2,5],[3,4]],[[3,1],[4,5]],[[4,2],[5,1]],[[5,3],[1,2]]],slot:[0,1,2,3,4,5,6,7,8,9],court:[1,1,1,1,1,1,1,1,1,1],key:'padel-rotacja5-v1',def:{names:['','','','',''],start:'19:30',c2:'',game:11,brk:1}},
@@ -441,7 +460,7 @@ const dur=(ph,k)=>ph==='game'?S.game*60:ph==='break'?brkAfter(k===undefined?S.t.
 function currentIndex(){const t=S.t;if(t.phase==='game'||t.phase==='prep')return t.round;if(t.phase==='break')return t.round+1;if(t.phase==='done')return -1;
   const i=SCHED.findIndex((_,j)=>!done(j));return i<0?-1:SLOT[i]}
 function remaining(){const t=S.t;if(t.phase==='idle')return dur('game');if(t.phase==='done')return 0;return t.running?(t.endsAt-Date.now())/1000:t.left}
-function setPhase(phase,round,running){const t=S.t;t.phase=phase;t.round=round;t.left=dur(phase,round);t.running=running&&phase!=='done';t.endsAt=Date.now()+t.left*1000;
+function setPhase(phase,round,running){setBig(phase==='game'||phase==='prep');const t=S.t;t.phase=phase;t.round=round;t.left=dur(phase,round);t.running=running&&phase!=='done';t.endsAt=Date.now()+t.left*1000;
   lock(t.running);save();renderMatches();updateBoard();
   const cs=currentIndex(),fm=cs<0?-1:slotMatches(cs)[0];const el=$('m'+fm);if(el&&!$('t-mecze').hidden)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}
 function nextOf(t){if(t.phase==='prep')return['game',t.round];if(t.phase==='game')return t.round>=NS-1?['done',t.round]:(brkAfter(t.round)>0?['break',t.round]:['game',t.round+1]);if(t.phase==='break')return['game',t.round+1];return null}
@@ -486,6 +505,15 @@ setInterval(()=>{if(S.t.running)updateBoard()},250);
 /* boot */
 $('ver').textContent=`Padel Rotacja · ${PC} graczy · wersja ${VERSION} · ${VDATE}`;
 renderSettings();renderAll();
+var BIG=false;
+function setBH(){const b=$('board');document.documentElement.style.setProperty('--bh',(b.classList.contains('big')?0:b.offsetHeight)+'px')}
+function setBig(v,user){BIG=!!v;$('board').classList.toggle('big',BIG);document.body.classList.toggle('bigon',BIG);
+  if(user){try{const d=document;if(BIG&&d.documentElement.requestFullscreen&&!d.fullscreenElement)d.documentElement.requestFullscreen().catch(()=>{});if(!BIG&&d.fullscreenElement)d.exitFullscreen().catch(()=>{})}catch(e){}}
+  setBH()}
+$('board').addEventListener('click',e=>{if(e.target.closest('button'))return;if(BIG)setBig(false,true);else if(e.target.closest('#clock'))setBig(true,true)});
+$('bBig').addEventListener('click',()=>setBig(false,true));
+window.addEventListener('resize',setBH);try{new ResizeObserver(setBH).observe($('board'))}catch(e){}
+setBig(S.t.phase==='game'||S.t.phase==='prep');
 try{const tab=localStorage.getItem(KEY+'-tab');if(tab){const b=document.querySelector(`.tab[data-tab="${tab}"]`);b&&b.click()}}catch(e){}
 })();
 </script>

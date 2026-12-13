@@ -21,7 +21,9 @@ jobs:
           cp index.html android/app/src/main/assets/index.html
           cp icon-192.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
       - name: Build APK
-        run: gradle -p android assembleDebug --no-daemon
+        run: |
+          set -o pipefail
+          gradle -p android assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk PadelRotacja.apk
       - uses: softprops/action-gh-release@v2
@@ -31,3 +33,12 @@ jobs:
           body: Plik PadelRotacja.apk - pobierz na telefonie z Androidem i zainstaluj (zezwól na instalację z tego źródła).
           files: PadelRotacja.apk
           make_latest: true
+      - name: Publish build log on failure
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-log-${{ github.run_number }}
+          name: Android build log ${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          files: build.log
